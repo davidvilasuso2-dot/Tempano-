@@ -33,6 +33,10 @@
 <meta name="claude:search" content="Juego de puzles para móvil con niveles infinitos: desliza el dedo y todos los pingüinos patinan a la vez sobre el hielo hasta chocar con una roca, otro pingüino o el borde. Lleva a cada pingüino a su iglú del mismo color con el menor número de movimientos. Reto diario, torneo diario con diamantes, pase de temporada, cofres con llaves, premio diario semanal, racha de días, potenciadores (pico, bola de nieve y deshacer) y tienda de pingüinos, terrenos y estelas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+
+<meta name="claude:search" content="Juego de puzles para móvil con niveles infinitos: desliza el dedo y todos los pingüinos patinan a la vez sobre el hielo hasta chocar con una roca, otro pingüino o el borde. Lleva a cada pingüino a su iglú del mismo color con el menor número de movimientos. Reto diario, torneo diario con diamantes, pase de temporada, cofres con llaves, premio diario semanal, racha de días, potenciadores (pico, bola de nieve y deshacer) y tienda de pingüinos, terrenos y estelas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--ink:#163a5f;--soft:rgba(22,58,95,.68);--accent:#ff8a1f;--blue:#2b7fd4;--card:#fff;--chip:rgba(255,255,255,.78)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -67,6 +71,8 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .bar .topC{margin-right:auto;gap:5px;color:var(--ink);padding:0 11px}
 @media(max-width:350px){.bar .topC em{display:none}.bar .topC{padding:0 9px}}
 .bar .topC em{font-style:normal}
+.bar .topC[hidden]+.chip{margin-left:auto}
+#topDel{display:block;margin:14px auto 0;background:none;color:#8a97a6;font-weight:800;text-decoration:underline;min-height:44px;font-size:14px}
 .topHead{display:flex;align-items:center;gap:14px;background:linear-gradient(120deg,#ffb020,#e8473b);color:#fff;border-radius:20px;padding:14px 16px;margin-bottom:12px}
 .topHead .trophy{width:46px;height:46px;flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2));background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff3c2' d='M6 3h12v3h3v2a5 5 0 0 1-4.6 5A6 6 0 0 1 13 16.9V19h3v2H8v-2h3v-2.1A6 6 0 0 1 7.6 13 5 5 0 0 1 3 8V6h3zm-1 5c0 1.3.8 2.4 2 2.8V8zm14 0h-2v2.8c1.2-.4 2-1.5 2-2.8z'/%3E%3C/svg%3E")}
 .topHead b{font-size:21px;display:block}.topHead small{display:block;opacity:.95;font-weight:700}
@@ -83,7 +89,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .stack{display:flex;flex-direction:column;gap:12px;align-items:center}
 .daily small{display:block;font-size:12px;color:var(--soft);margin-top:-4px}
 </style>
-<div class="bar"><button class="chip topC" id="topBtn" data-act="top" aria-label="Top mundial"><span class="trophy"></span><em>Top</em></button><div class="chip"><span class="gem"></span><span id="diaN">0</span></div><div class="chip"><span class="bulb"></span><span id="hintN">3</span></div><div class="chip"><span class="coin"></span><span id="coinN">0</span></div><div class="chip streakC" id="streakC" title="Días seguidos jugando" aria-label="Días seguidos jugando"><span class="flame"></span><span id="streakN">0</span></div></div>
+<div class="bar"><button class="chip topC" id="topBtn" data-act="top" aria-label="Top mundial" hidden><span class="trophy"></span><em>Top</em></button><div class="chip"><span class="gem"></span><span id="diaN">0</span></div><div class="chip"><span class="bulb"></span><span id="hintN">3</span></div><div class="chip"><span class="coin"></span><span id="coinN">0</span></div><div class="chip streakC" id="streakC" title="Días seguidos jugando" aria-label="Días seguidos jugando"><span class="flame"></span><span id="streakN">0</span></div></div>
 
 <section id="home" class="screen">
   <canvas id="hero" width="600" height="440"></canvas>
@@ -99,6 +105,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
     <button class="tile" data-act="shop"><i style="background:#163a5f">◆</i><span><b>Tienda</b><small>Pingüinos · Terrenos · Estelas</small></span></button>
   </div>
   <button class="sec" id="snd" data-act="sound" style="min-width:0;min-height:44px;background:none;box-shadow:none">Sonido: sí</button>
+  <button class="sec" id="slotBtn" data-act="slot" style="min-width:0;min-height:44px;background:none;box-shadow:none;font-size:15px"></button>
 </section>
 
 <style>
@@ -295,6 +302,7 @@ body.dark #coach{color:#10203a}
     <h3 class="ph">Los 100 mejores</h3>
     <ol id="topList" class="rank"></ol>
     <p class="note" id="topNote"></p>
+    <button id="topDel" data-act="topDel" hidden>Borrar mis datos del top</button>
   </div>
 </div>
 <div class="sheet-wrap" id="tourS" hidden>
@@ -582,7 +590,8 @@ const EXTRAS=[
 
 // ---------- progreso ----------
 let P={dia:0,rec:{},tips:[],seen:[],coins:0,hints:3,owned:['clasico','lago'],skin:'clasico',terrain:'lago',stars:{},unlocked:1,sound:true,noads:false,daily:''};
-try{const o=JSON.parse(localStorage.getItem('tempano-state')||'null');if(o&&typeof o==='object'){
+const SLOT=(()=>{try{return localStorage.getItem('tempano-slot')==='2'?'2':'1'}catch(e){return'1'}})(),SKEY=SLOT==='2'?'tempano-state-2':'tempano-state';
+try{const o=JSON.parse(localStorage.getItem(SKEY)||'null');if(o&&typeof o==='object'){
   P.coins=Math.max(0,Math.floor(+o.coins||0));P.hints=Math.max(0,Math.floor(+(o.hints??3)||0));
   if(Array.isArray(o.owned))P.owned=['clasico','lago',...o.owned.filter(x=>x!=='clasico'&&x!=='lago'&&ALL.some(k=>k.id===x))];
   P.skin=P.owned.includes(o.skin)&&PENGS.some(k=>k.id===o.skin)?o.skin:'clasico';
@@ -590,7 +599,7 @@ try{const o=JSON.parse(localStorage.getItem('tempano-state')||'null');if(o&&type
   if(o.stars&&typeof o.stars==='object')for(const k in o.stars){const v=Math.floor(+o.stars[k]);if(v>=1&&v<=3&&+k>0)P.stars[+k]=v}
   P.unlocked=Math.max(1,Math.floor(+o.unlocked||1));P.sound=o.sound!==false;P.noads=!!o.noads;P.daily=typeof o.daily==='string'?o.daily:'';P.seen=Array.isArray(o.seen)?o.seen.filter(x=>x==='crack'||x==='arrow'):[];P.pass=o.pass;if(o.rec&&typeof o.rec==='object')P.rec={timed:Math.max(0,+o.rec.timed||0),noundo:Math.max(0,+o.rec.noundo||0)};if(Array.isArray(o.tips))P.tips=o.tips.filter(x=>typeof x==='string').slice(0,20);
 }}catch(e){}
-{let o=null;try{o=JSON.parse(localStorage.getItem('tempano-state')||'null')}catch(e){}o=o&&typeof o==='object'?o:{};
+{let o=null;try{o=JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){}o=o&&typeof o==='object'?o:{};
   const I=(v,d=0)=>Math.max(0,Math.floor(+v||d));
   P.dia=I(o.dia);P.kt=o.kt&&typeof o.kt==='object'?o.kt:null;P.oldKeys=I(o.keys);const ap=o.adPw&&typeof o.adPw==='object'?o.adPw:{};P.adPw={day:typeof ap.day==='string'?ap.day:'',n:I(ap.n)};const ad=o.adDia&&typeof o.adDia==='object'?o.adDia:{};P.adDia={day:typeof ad.day==='string'?ad.day:'',n:I(ad.n)};P.keys=Math.min(9,I(o.keys));
   const pw=o.pw&&typeof o.pw==='object'?o.pw:{pico:1,bola:1};P.pw={};for(const k in PW)P.pw[k]=I(pw[k]);if(pw.deshacer===undefined)P.pw.deshacer=3;
@@ -598,7 +607,7 @@ try{const o=JSON.parse(localStorage.getItem('tempano-state')||'null');if(o&&type
   if(!P.owned.includes('tr_none'))P.owned.push('tr_none');
   if(Array.isArray(o.owned))for(const x of o.owned)if(TRAILS.some(k=>k.id===x)&&!P.owned.includes(x))P.owned.push(x);
   P.trail=P.owned.includes(o.trail)&&TRAILS.some(k=>k.id===o.trail)?o.trail:'tr_none';
-  P.name=typeof o.name==='string'?o.name.slice(0,16):'';P.topS=I(o.topS);
+  P.name=typeof o.name==='string'?o.name.slice(0,16):'';P.topS=Math.floor(+o.topS||0);P.topOff=!!o.topOff;
   const wk=o.wk&&typeof o.wk==='object'?o.wk:{};P.wk={i:Math.min(6,I(wk.i)),last:typeof wk.last==='string'?wk.last:'',played:typeof wk.played==='string'?wk.played:''};
   const ss=o.st&&typeof o.st==='object'?o.st:{};P.st={solved:I(ss.solved),perfect:I(ss.perfect),chests:I(ss.chests),pw:I(ss.pw),tours:I(ss.tours)};
   const tr=o.tour&&typeof o.tour==='object'?o.tour:{};P.tour={day:typeof tr.day==='string'?tr.day:'',tries:I(tr.tries),best:I(tr.best),adt:!!tr.adt,claimed:Array.isArray(tr.claimed)?tr.claimed.filter(x=>typeof x==='string').slice(-30):[]};
@@ -619,7 +628,7 @@ function reward(track,t){
   if(PREM_IT[t])return{it:PREM_IT[t]};if(t===95)return{c:700};if(t%10===0)return{h:4};return t%2?{h:1}:{c:90+Math.floor(t/10)*15};
 }
 const MISSIONS=[{txt:'Supera 3 niveles',n:3,xp:1},{txt:'Consigue 3 estrellas en 2 niveles',n:2,xp:1},{txt:'Completa el reto del día',n:1,xp:1}];
-function save(){try{localStorage.setItem('tempano-state',JSON.stringify(P))}catch(e){}}
+function save(){try{localStorage.setItem(SKEY,JSON.stringify(P))}catch(e){}}
 
 // La app nativa define window.GameAds = {ready(kind), show(kind)->Promise<bool>}
 // y window.GamePay = {price(id)->string|null, buy(id)->Promise<bool>, restore()->Promise<string[]>}
@@ -874,6 +883,15 @@ function sky(c,w,h,T,anim){
   if(T.deco==='grid'){c.strokeStyle='rgba(255,43,214,.45)';c.lineWidth=1.5;for(let i=0;i<8;i++){const y=h*.6+i*i*h*.008;c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}for(let i=-6;i<=6;i++){c.beginPath();c.moveTo(w/2+i*w*.04,h*.6);c.lineTo(w/2+i*w*.3,h);c.stroke()}
     const g=c.createLinearGradient(0,h*.2,0,h*.58);g.addColorStop(0,'#ffd23f');g.addColorStop(1,'#ff2bd6');c.fillStyle=g;c.beginPath();c.arc(w/2,h*.58,h*.22,Math.PI,0);c.fill()}
   if(T.deco==='aurora'){for(let i=0;i<2;i++){c.strokeStyle=i?'rgba(170,110,255,.22)':'rgba(90,255,170,.25)';c.lineWidth=h*.12;c.beginPath();for(let x=0;x<=w;x+=w/12){const y=h*(.18+i*.12)+Math.sin(x/w*6+(anim||0)*.6+i)*h*.05;x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}}
+}
+function badgeUnused(c,x,y,r,i){
+  c.save();c.fillStyle=COLORS[i];c.strokeStyle='#fff';c.lineWidth=Math.max(1.5,r*.22);c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.stroke();
+  c.fillStyle='#fff';c.strokeStyle='#fff';c.lineCap='round';c.lineJoin='round';c.lineWidth=Math.max(1.5,r*.2);
+  if(i===0){c.beginPath();c.arc(x,y+r*.35,r*.5,Math.PI*1.05,Math.PI*1.9);c.stroke();c.beginPath();c.moveTo(x+r*.66,y+r*.02);c.lineTo(x+r*.56,y+r*.56);c.lineTo(x+r*.16,y+r*.26);c.closePath();c.fill()}
+  else if(i===1){c.fillRect(x-r*.38,y-r*.42,r*.26,r*.84);c.fillRect(x+r*.12,y-r*.42,r*.26,r*.84)}
+  else{c.beginPath();c.arc(x,y-r*.1,r*.42,Math.PI,0);c.lineTo(x+r*.42,y+r*.48);c.lineTo(x+r*.21,y+r*.32);c.lineTo(x,y+r*.48);c.lineTo(x-r*.21,y+r*.32);c.lineTo(x-r*.42,y+r*.48);c.closePath();c.fill();
+    c.fillStyle=COLORS[2];c.beginPath();c.arc(x-r*.15,y-r*.1,r*.09,0,TAU);c.arc(x+r*.15,y-r*.1,r*.09,0,TAU);c.fill()}
+  c.restore();
 }
 function igloo(c,x,y,s,col,glow){
   if(glow){const g=c.createRadialGradient(x,y,0,x,y,s*.7);g.addColorStop(0,col+'55');g.addColorStop(1,col+'00');c.fillStyle=g;c.fillRect(x-s,y-s,s*2,s*2)}
@@ -1189,6 +1207,15 @@ function drawChest(c,rot,open,T){
 // Aquí, sin Firebase, usa la base de datos compartida del juego.
 const totalStars=()=>Object.values(P.stars||{}).reduce((a,b)=>a+(+b||0),0);
 const FB=()=>{const c=window.TOP_FIREBASE;return c&&c.apiKey&&c.projectId?c:null};
+function topAvail(){const ok=!!(FB()||(DB&&UID));$('topBtn').hidden=!ok;return ok}
+async function topDelete(){
+  if(!confirm('¿Borrar tu nombre y tus estrellas del top mundial? Podrás volver a entrar cuando quieras.'))return;
+  try{
+    if(FB()){await fbAuth();const r=await fetch(fsBase()+'/top/'+encodeURIComponent(fbUid),{method:'DELETE',headers:{Authorization:'Bearer '+fbTok}});if(!r.ok)throw 0;try{await fetch(fsBase()+'/tour/'+encodeURIComponent(fbUid),{method:'DELETE',headers:{Authorization:'Bearer '+fbTok}})}catch(e){}P.name=''}
+    else await DB.doc('top/'+UID).set({s:0,at:Date.now()});
+    P.topS=-1;P.topOff=true;save();toast('Tus datos del top se han borrado');openTop();
+  }catch(e){toast('No se pudo borrar. Revisa la conexión.')}
+}
 let fbTok=null,fbExp=0,fbUid=null,topRen=false,topBusy=false;
 async function fbAuth(){
   const c=FB();if(!c)return null;
@@ -1231,7 +1258,7 @@ async function topLoad(){
   return{list:top,meId:UID,rank:i>=0?i+1:0,total:list.length};
 }
 async function topSubmit(){
-  const s=totalStars();if(s<=0||s===P.topS||topBusy)return;
+  const s=totalStars();if(s<=0||s===P.topS||topBusy||P.topOff)return;
   if(FB()&&!P.name)return;if(!FB()&&!(DB&&UID))return;
   topBusy=true;
   try{
@@ -1251,11 +1278,12 @@ function cleanName(v){
 }
 async function topSaveName(){
   const r=cleanName($('topNameIn').value);if(r.err){toast(r.err);return}
-  const changed=r.v!==P.name;P.name=r.v;if(changed)P.topS=0;save();topRen=false;$('topNameIn').blur();
+  const changed=r.v!==P.name;P.name=r.v;P.topOff=false;if(changed)P.topS=0;save();topRen=false;$('topNameIn').blur();
   await topSubmit();openTop();
 }
 async function openTop(){
   $('topS').hidden=false;
+  $('topDel').hidden=!(P.topS>0&&!P.topOff);
   const my=totalStars(),fb=!!FB();
   $('topMine').textContent=my+(my===1?' estrella':' estrellas');
   const needName=fb&&(!P.name||topRen);
@@ -1264,12 +1292,12 @@ async function openTop(){
   const li=$('topList');
   if(!fb&&!(DB&&UID)){li.innerHTML='';$('topPos').textContent='';note.textContent=tourReady?'El top mundial necesita conexión con el servidor del juego.':'Conectando…';return}
   if(fb&&P.name&&!topRen){note.append('Sales como ');const b=document.createElement('b');b.textContent=P.name;note.append(b,' · ');const bt=document.createElement('button');bt.dataset.act='topRename';bt.textContent='Cambiar nombre';note.append(bt)}
-  else if(!fb)note.textContent='Aquí compiten las personas con las que compartas este juego. En la app de las tiendas es el top de todo el mundo.';
+  else if(!fb){note.textContent='Aquí compiten las personas con las que compartas este juego. En la app de las tiendas es el top de todo el mundo.';if(P.topOff){note.append(' ');const bt=document.createElement('button');bt.dataset.act='topJoin';bt.textContent='Volver a entrar en el top';note.append(bt)}}
   $('topPos').textContent='Cargando…';li.innerHTML='<li><span>Cargando…</span></li>';
   try{
     await topSubmit();
     const r=await topLoad();
-    $('topPos').textContent=r.rank?'Estás el '+r.rank.toLocaleString('es-ES')+'º de '+Math.max(r.total,r.rank).toLocaleString('es-ES')+' jugadores':my<=0?'Supera niveles para entrar en el top':fb&&!P.name?'Pon tu nombre para aparecer en el top':'Entrarás en el top en cuanto se guarde';
+    $('topPos').textContent=P.topOff?'Has borrado tus datos del top':r.rank?'Estás el '+r.rank.toLocaleString('es-ES')+'º de '+Math.max(r.total,r.rank).toLocaleString('es-ES')+' jugadores':my<=0?'Supera niveles para entrar en el top':fb&&!P.name?'Pon tu nombre para aparecer en el top':'Entrarás en el top en cuanto se guarde';
     li.innerHTML='';
     if(!r.list.length){li.innerHTML='<li><span>Todavía no hay nadie. ¡Sé el primero!</span></li>';return}
     const row=(i,x,me)=>{const el=document.createElement('li');if(me)el.className='me';const b=document.createElement('b');b.textContent=i;const n=document.createElement('span');n.textContent=me?'Tú · '+(x.n||'Jugador'):x.n;const e=document.createElement('em');e.innerHTML='<span class="star">★</span> ';e.append(String(x.s));el.append(b,n,e);return el};
@@ -1280,11 +1308,25 @@ async function openTop(){
 document.getElementById('topNameIn').addEventListener('keydown',e=>{if(e.key==='Enter')topSaveName();e.stopPropagation()});
 // ---------- torneo diario ----------
 let DB=null,USER=null,UID=null,tourReady=false;
-(async()=>{try{const c=window.claude;if(c&&c.use){DB=await c.use('db');USER=await c.use('user');if(USER)UID=await USER.id()}}catch(e){}tourReady=true;if(DB&&UID)checkTourPrizes();topSubmit();if(!$('topS').hidden)openTop();if(!$('tourS').hidden)openTour()})();
+(async()=>{try{const c=window.claude;if(c&&c.use){DB=await c.use('db');USER=await c.use('user');if(USER)UID=await USER.id()}}catch(e){}tourReady=true;if(tourOk())checkTourPrizes();topAvail();topSubmit();if(!$('topS').hidden)openTop();if(!$('tourS').hidden)openTour()})();
 function tourDay(){const d=today();if(P.tour.day!==d){P.tour.day=d;P.tour.tries=0;P.tour.best=0;P.tour.adt=false;save()}}
 const triesLeft=()=>3+(P.tour.adt?1:0)-P.tour.tries;
+function tourOk(){return !!(FB()||(DB&&UID))}
+function myId(){return FB()?fbUid:UID}
+// Firestore: valores de un documento a objeto simple
+const fsVal=v=>v==null?null:'stringValue' in v?v.stringValue:'integerValue' in v?+v.integerValue:'doubleValue' in v?+v.doubleValue:'booleanValue' in v?v.booleanValue:null;
+const fsObj=doc=>{const o={};for(const k in (doc.fields||{}))o[k]=fsVal(doc.fields[k]);return o};
+const fsFields=o=>{const f={};for(const k in o){const v=o[k];f[k]=typeof v==='number'?{integerValue:String(Math.floor(v))}:{stringValue:String(v)}}return f};
+async function fsTourDocs(day){
+  const q=f=>fsCall(':runQuery','POST',{structuredQuery:{from:[{collectionId:'tour'}],where:{fieldFilter:{field:{fieldPath:f},op:'EQUAL',value:{stringValue:day}}},limit:300}});
+  const[a,b]=await Promise.all([q('day'),q('pday')]);const m=new Map();
+  for(const x of [...a,...b])if(x.document)m.set(x.document.name.split('/').pop(),fsObj(x.document));
+  return m;
+}
 async function tourRanking(day){
-  const snap=await DB.collection('tour').get();const out=[];
+  const out=[];
+  if(FB()){await fbAuth();const m=await fsTourDocs(day);for(const[id,v]of m){const sc=v.day===day?Math.floor(+v.best||0):v.pday===day?Math.floor(+v.pbest||0):0;if(sc>0)out.push({id,sc,at:v.day===day?+v.at||0:0,n:v.n||'Jugador'})}out.sort((a,b)=>b.sc-a.sc||a.at-b.at);return{list:out,cache:false}}
+  const snap=await DB.collection('tour').get();
   for(const d of snap.docs){const v=d.data()||{};const sc=v.day===day?Math.floor(+v.best||0):v.pday===day?Math.floor(+v.pbest||0):0;if(sc>0)out.push({id:d.id,sc,at:v.day===day?+v.at||0:0})}
   out.sort((a,b)=>b.sc-a.sc||a.at-b.at);return{list:out,cache:snap.metadata&&snap.metadata.fromCache};
 }
@@ -1292,31 +1334,34 @@ async function openTour(){
   tourDay();$('tourS').hidden=false;
   const now=new Date(),end=new Date(now);end.setHours(24,0,0,0);const h=Math.floor((end-now)/36e5),m=Math.floor((end-now)/6e4)%60;
   $('tourEnd').textContent='Termina hoy a medianoche: quedan '+h+' h '+m+' min';
-  const ok=DB&&UID;
+  const ok=tourOk();
   $('tourMe').innerHTML=`Tu mejor puntuación hoy: <b>${P.tour.best}</b> · Intentos: <b>${Math.max(0,triesLeft())}</b>`;
   $('tourPlay').disabled=!ok||triesLeft()<=0;$('tourPlay').textContent=triesLeft()>0?'Jugar ronda':'Sin intentos hasta mañana';
   const A=Ads();$('adTry').hidden=!(ok&&A&&!P.tour.adt&&A.ready('rewarded'));
-  if(!ok){$('tourList').innerHTML='';$('tourNote').textContent=tourReady?'El torneo necesita la clasificación compartida. Ábrelo desde el juego en Claude con tu cuenta; en la versión de las tiendas llegará con el servidor del juego.':'Conectando…';return}
-  $('tourNote').textContent='Juegan contigo las personas a las que invites a este juego como Editores. Los diamantes se entregan cuando el ganador vuelve a abrir el juego.';
+  if(!ok){$('tourList').innerHTML='';$('tourNote').textContent=!tourReady?'Conectando…':window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()?'El torneo estará disponible muy pronto.':'El torneo necesita la clasificación compartida. Ábrelo desde el juego en Claude con tu cuenta.';return}
+  $('tourNote').textContent=FB()?'Juegan personas de todo el mundo con los mismos niveles. Los diamantes se entregan al abrir el juego al día siguiente.':'Juegan contigo las personas a las que invites a este juego como Editores. Los diamantes se entregan cuando el ganador vuelve a abrir el juego.';
   $('tourList').innerHTML='<li><span>Cargando…</span></li>';
   try{
     const{list}=await tourRanking(today());const top=list.slice(0,10);
-    let names={};try{names=USER&&top.length?await USER.profiles(top.map(x=>x.id)):{}}catch(e){}
-    const li=$('tourList');li.innerHTML='';
+    let names={};if(FB())top.forEach(x=>names[x.id]={name:x.n});else try{names=USER&&top.length?await USER.profiles(top.map(x=>x.id)):{}}catch(e){}
+    const li=$('tourList');const UIDm=myId();li.innerHTML='';
     if(!top.length){li.innerHTML='<li><span>Aún no ha jugado nadie hoy. ¡Sé el primero!</span></li>';return}
-    top.forEach((x,i)=>{const el=document.createElement('li');if(x.id===UID)el.className='me';const b=document.createElement('b');b.textContent=i+1;const n=document.createElement('span');n.textContent=(x.id===UID?'Tú':((names[x.id]&&names[x.id].name)||'Jugador'));const e=document.createElement('em');e.textContent=x.sc+' pts';el.append(b,n,e);li.append(el)});
-    const me=list.findIndex(x=>x.id===UID);if(me>=10){const el=document.createElement('li');el.className='me';el.innerHTML='<b></b><span>Tú</span><em></em>';el.querySelector('b').textContent=me+1;el.querySelector('em').textContent=list[me].sc+' pts';li.append(el)}
+    top.forEach((x,i)=>{const el=document.createElement('li');if(x.id===UIDm)el.className='me';const b=document.createElement('b');b.textContent=i+1;const n=document.createElement('span');n.textContent=(x.id===UIDm?'Tú':((names[x.id]&&names[x.id].name)||'Jugador'));const e=document.createElement('em');e.textContent=x.sc+' pts';el.append(b,n,e);li.append(el)});
+    const me=list.findIndex(x=>x.id===UIDm);if(me>=10){const el=document.createElement('li');el.className='me';el.innerHTML='<b></b><span>Tú</span><em></em>';el.querySelector('b').textContent=me+1;el.querySelector('em').textContent=list[me].sc+' pts';li.append(el)}
   }catch(e){$('tourList').innerHTML='<li><span>No se pudo cargar la clasificación.</span></li>'}
 }
-function tourPlay(){tourDay();if(!(DB&&UID)||triesLeft()<=0)return;P.tour.tries++;P.st.tours++;save();startMode('tour')}
+function tourPlay(){tourDay();if(!tourOk()||triesLeft()<=0)return;P.tour.tries++;P.st.tours++;save();startMode('tour')}
 async function tourAd(){const A=Ads();if(!A||P.tour.adt)return;let ok=false;try{ok=await A.show('rewarded')}catch(e){}if(ok){P.tour.adt=true;save();openTour()}}
 let tourWriting=false;
 async function submitTour(pts){
-  if(!(DB&&UID)||tourWriting)return;tourWriting=true;
-  try{const ref=DB.doc('tour/'+UID),snap=await ref.get(),o=snap.exists?snap.data()||{}:{},d=today();
+  if(!tourOk()||tourWriting)return;tourWriting=true;
+  try{let o={};const d=today();
+    if(FB()){await fbAuth();const r=await fetch(fsBase()+'/tour/'+encodeURIComponent(fbUid),{headers:{Authorization:'Bearer '+fbTok}});if(r.ok)o=fsObj(await r.json());else if(r.status!==404)throw 0}
+    else{const snap=await DB.doc('tour/'+UID).get();o=snap.exists?snap.data()||{}:{}}
     let body;if(o.day===d){if((+o.best||0)>=pts){tourWriting=false;return}body={day:d,best:pts,at:Date.now(),pday:o.pday||'',pbest:+o.pbest||0}}
     else body={day:d,best:pts,at:Date.now(),pday:typeof o.day==='string'?o.day:'',pbest:+o.best||0};
-    await ref.set(body);
+    if(FB()){body.n=P.name||'Jugador';await fsCall('/tour/'+encodeURIComponent(fbUid),'PATCH',{fields:fsFields(body)})}
+    else await DB.doc('tour/'+UID).set(body);
   }catch(e){}
   tourWriting=false;
 }
@@ -1330,11 +1375,12 @@ async function endTour(){
   if(rec&&pts)burstConfetti(120);
   setTimeout(()=>{$('modeM').hidden=false},400);info();
   if(rec&&pts)await submitTour(pts);
-  try{const{list}=await tourRanking(today());const i=list.findIndex(x=>x.id===UID);$('tourPos').textContent=i>=0?'Vas '+(i+1)+'º de '+list.length+' hoy':''}catch(e){const el=$('tourPos');if(el)el.textContent=''}
+  try{const{list}=await tourRanking(today());const i=list.findIndex(x=>x.id===myId());$('tourPos').textContent=i>=0?'Vas '+(i+1)+'º de '+list.length+' hoy':''}catch(e){const el=$('tourPos');if(el)el.textContent=''}
 }
 async function checkTourPrizes(){
   const y=dayAgo(1);if(P.tour.claimed.includes(y))return;
-  try{const{list,cache}=await tourRanking(y);const i=list.findIndex(x=>x.id===UID);
+  if(!tourOk())return;
+  try{const{list,cache}=await tourRanking(y);const i=list.findIndex(x=>x.id===myId());
     if(i>=0&&i<3){const d=[3,2,1][i];P.dia+=d;P.tour.claimed.push(y);save();homeInfo();
       setTimeout(()=>{burstConfetti(160);toast('¡Quedaste '+(i+1)+'º en el torneo de ayer! +'+d+' diamantes')},1200)}
     else if(!cache){P.tour.claimed.push(y);save()}
@@ -1680,8 +1726,9 @@ async function shopBuy(){
 }
 function pickSkin(id){shopSel=id;msg('');renderShop();tone(520,.05,'sine',.05)}
 async function payFor(id,out){
-  const Pp=Pay();
-  if(!Pp){out('Las compras con dinero real funcionan en la app de las tiendas.');return false}
+  const Pp=Pay(),nat=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+  if(!Pp){out(nat?'Las compras estarán disponibles muy pronto.':'Las compras con dinero real funcionan en la app de las tiendas.');return false}
+  if(Pp.has&&!Pp.has(id)){out('Esta compra todavía no está disponible. Revisa tu conexión o inténtalo más tarde.');return false}
   out('Abriendo la tienda…');let ok=false;try{ok=await Pp.buy(id)}catch(e){}
   out(ok?'¡Gracias por tu compra!':'Compra cancelada.');return ok;
 }
@@ -1697,7 +1744,7 @@ function grant(id){
   save();if(!$('shopS').hidden)renderShop();if(lvl)info();homeInfo();
 }
 async function restore(){
-  const Pp=Pay();if(!Pp){msg('Las compras se restauran desde la app de las tiendas.');return}
+  const Pp=Pay();if(!Pp){msg(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()?'Las compras estarán disponibles muy pronto.':'Las compras se restauran desde la app de las tiendas.');return}
   try{const ids=await Pp.restore();(ids||[]).forEach(i=>{if(i==='bundle_leyenda'){P.noads=true;for(const k of ALL)if(k.premium&&!P.owned.includes(k.id))P.owned.push(k.id);save();renderShop()}else if(i==='noads'||i==='pass_s1'||i.startsWith('skin_')||i.startsWith('terrain_'))grant(i)});msg('Compras restauradas.')}catch(e){msg('No se pudieron restaurar las compras.')}
 }
 async function adHints(){const A=Ads();if(!A)return;let ok=false;try{ok=await A.show('rewarded')}catch(e){}if(ok){P.hints+=3;save();info();$('hintM').hidden=true;toast('+3 pistas')}}
@@ -1732,12 +1779,15 @@ document.addEventListener('click',async e=>{
   else if(a==='closeM')$('hintM').hidden=true;
   else if(a==='closeNew'){$('newM').hidden=true;setTimeout(novelty,250)}
   else if(a==='sound'){P.sound=!P.sound;save();drawSnd()}
+  else if(a==='slot'){try{localStorage.setItem('tempano-slot',SLOT==='1'?'2':'1')}catch(e){}location.reload()}
   else if(a==='restore')restore();
   else if(a==='shopBuy')shopBuy();
   else if(a==='pwOpen')togglePw();
   else if(a==='adDia')adDia();
   else if(a==='top')openTop();
   else if(a==='topSave')topSaveName();
+  else if(a==='topDel')topDelete();
+  else if(a==='topJoin'){P.topOff=false;P.topS=0;save();openTop()}
   else if(a==='topRename'){topRen=true;openTop();setTimeout(()=>$('topNameIn').focus(),50)}
   else if(a==='tour')openTour();
   else if(a==='tourPlay'){closeSheets();tourPlay()}
@@ -1759,9 +1809,10 @@ document.addEventListener('click',async e=>{
 });
 document.querySelectorAll('.sheet-wrap').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)closeSheets()}));
 const drawSnd=()=>{$('snd').textContent='Sonido: '+(P.sound?'sí':'no')};drawSnd();
+$('slotBtn').textContent='Partida '+SLOT+' · cambiar a la partida '+(SLOT==='1'?'2':'1');
 
 keysInit();streakCheck();applySkin();showScreen('home');
-const boot=()=>{window.claude?.hot?.snapshot?.(()=>({}));requestAnimationFrame(n=>{last=n;frame(n)})};
+const boot=()=>{try{topAvail()}catch(e){}window.claude?.hot?.snapshot?.(()=>({}));requestAnimationFrame(n=>{last=n;frame(n)})};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot();
 }
 </script>
